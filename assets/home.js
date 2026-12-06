@@ -42,6 +42,7 @@ async function boot() {
       <span class="kicker">Broadway · season to date</span>
       <h1>Every show, every week, every dollar.</h1>
       <p>The Cue follows Broadway's productions, people, awards and theatres — with the weekly box office that IBDB publishes, joined to Playbill's current-season listings.</p>
+      ${meta.currentStatsThrough ? `<p class="data-note" style="margin-top:10px">Current-production statistics updated ${esc(meta.currentStatsCaptured)} through ${date(meta.currentStatsThrough)}. Many other records retain the ${esc(meta.captured)} snapshot and totals may be incomplete.</p>` : ""}
       <div class="hero-cta">
         <a class="btn primary" href="data.html">Explore and download the data</a>
         <a href="shows.html">Browse all productions →</a>
@@ -64,7 +65,7 @@ async function boot() {
       </div>
     </div>`;
 
-  document.getElementById("nowCount").textContent = current.length + " productions · source Playbill · click artwork for statistics";
+  document.getElementById("nowCount").textContent = current.length + " productions · current list: IBDB · artwork and links: Playbill · click artwork for statistics";
   document.getElementById("current").innerHTML = current.map(card).join("");
   document.getElementById("foot").textContent =
     "The Cue · box office data captured " + meta.captured + " from IBDB (weekly grosses courtesy of The Broadway League) · production artwork, official sites and ticket links from Playbill";

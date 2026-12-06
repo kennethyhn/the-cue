@@ -43,7 +43,9 @@ async function boot() {
     return `<article class="data-row"><div><h3>Production ${cue.esc(id)}</h3></div>
       <a class="btn" href="data/shows/${safeId}.json" download="${safeId}.json">Download JSON</a></article>`;
   }).join("");
-  document.getElementById("sourceDate").textContent = meta.captured;
+  document.getElementById("sourceDates").textContent = meta.currentStatsThrough
+    ? "The original database snapshot is dated " + meta.captured + ". Current-production statistics were updated " + meta.currentStatsCaptured + " through " + meta.currentStatsThrough + "; other records may be older. For authoritative information, consult the original sources."
+    : "This snapshot is dated " + meta.captured + ". For authoritative or updated information, please consult the original sources.";
   document.getElementById("foot").textContent = "The Cue · data captured " + meta.captured + " · browse or download the database for free";
 }
 

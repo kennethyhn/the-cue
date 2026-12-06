@@ -163,7 +163,7 @@ async function boot() {
         <div class="badges">
           ${d.opening ? `<span class="badge">Opened ${date(d.opening)}</span>` : ""}
           ${d.preview ? `<span class="badge">First preview ${date(d.preview)}</span>` : ""}
-          ${d.closing ? `<span class="badge">Closed ${date(d.closing)}</span>` : ""}
+          ${d.closing ? `<span class="badge">${cur ? "Scheduled to close" : "Closed"} ${date(d.closing)}</span>` : ""}
           ${d.performances ? `<span class="badge">${num(d.performances)} performances</span>` : ""}
           <span class="badge gold">${num(d.weekly.length)} weeks of box office</span>
         </div>
@@ -230,7 +230,8 @@ async function boot() {
     ${theatreBlock(en, d.theatre, theatreIds)}`;
 
   document.getElementById("source").textContent = "Sources: IBDB production record " + (d.url || "") +
-    (en.playbill ? " · Playbill " + en.playbill : "") + " · captured " + meta.captured;
+    (en.playbill ? " · Playbill " + en.playbill : "") + " · original snapshot " + meta.captured +
+    (d.statsCaptured ? " · production statistics updated " + d.statsCaptured : "");
 }
 
 /* ---------- current cast (roles captured from IBDB's #CurrentCast block) ---------- */

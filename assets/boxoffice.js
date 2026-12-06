@@ -31,7 +31,8 @@ async function boot() {
     <div>
       <span class="kicker">Broadway box office</span>
       <h1>${short(y.gross)} in 2026, across ${num(y.weeks)} reported weeks.</h1>
-      <p>Every weekly gross that IBDB publishes, grouped into ${seasons.length} seasons from ${esc(seasons[0].label)} to ${esc(seasons[seasons.length - 1].label)}. ${money(allTime)} in reported gross across the whole dataset.</p>
+      <p>Weekly grosses in The Cue, grouped into ${seasons.length} seasons from ${esc(seasons[0].label)} to ${esc(seasons[seasons.length - 1].label)}. ${money(allTime)} in reported gross across the dataset.</p>
+      ${meta.currentStatsThrough ? `<p class="data-note" style="margin-top:10px">Current-production statistics updated through ${date(meta.currentStatsThrough)}; many other records retain the ${esc(meta.captured)} snapshot. Totals may be incomplete.</p>` : ""}
       <div class="badges" style="margin-top:18px">
         <a class="badge" href="season.html">${seasons.length} seasons</a>
         <span class="badge">${num(meta.weeklyRecords)} weekly records</span>
