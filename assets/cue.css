@@ -22,6 +22,7 @@ a:hover{text-decoration:underline}
 .nav a:hover{color:#fff;background:rgba(255,255,255,.08);text-decoration:none}
 .nav a.active{color:#0e2233;background:var(--gold-2);font-weight:600}
 .topnote{font-size:12px;color:#9fb0c0;white-space:nowrap}
+.language{font:inherit;font-size:12px;padding:6px;border:1px solid #718398;border-radius:6px;background:var(--navy);color:#fff;max-width:110px}
 
 .hero{padding:46px 0 10px;display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center}
 .hero h1{font-family:var(--serif);font-size:46px;line-height:1.08;margin:0 0 12px;letter-spacing:-.01em}

@@ -41,7 +41,7 @@ function render() {
     <td class="num">${s.people ? num(s.people) : '<span class="zero">—</span>'}</td>
   </tr>`).join("");
   const pages = Math.max(1, Math.ceil(VIEW.length / PAGE_SIZE));
-  document.getElementById("pageInfo").textContent = `Page ${page + 1} of ${pages} · ${num(VIEW.length)} productions`;
+  document.getElementById("pageInfo").textContent = cueI18n.t("Page {page} of {pages} · {count} {item}", { page: page + 1, pages, count: num(VIEW.length), item: cueI18n.t("productions") });
   document.getElementById("prev").disabled = page === 0;
   document.getElementById("next").disabled = page >= pages - 1;
 }
@@ -50,8 +50,8 @@ async function boot() {
   const meta = await json("data/meta.json");
   ALL = await json("data/shows.json");
   document.getElementById("top").innerHTML = cue.header("shows", "Data captured " + meta.captured);
-  document.getElementById("sub").textContent = `${num(meta.productions)} productions · ${num(meta.withStats)} with weekly box office`;
-  document.getElementById("foot").textContent = "The Cue · weekly box office courtesy of The Broadway League · captured " + meta.captured;
+  document.getElementById("sub").textContent = cueI18n.t("{count} productions · {stats} with weekly box office", { count: num(meta.productions), stats: num(meta.withStats) });
+  document.getElementById("foot").textContent = cueI18n.t("The Cue · weekly box office courtesy of The Broadway League · captured {date}", { date: meta.captured });
 
   const types = [...new Set(ALL.map((s) => s.type).filter(Boolean))].sort();
   const sel = document.getElementById("typeFilter");
@@ -66,4 +66,4 @@ async function boot() {
 
   apply();
 }
-boot().catch((e) => { document.body.insertAdjacentHTML("afterbegin", '<p class="wrap empty">Could not load data: ' + esc(e.message) + "</p>"); });
+boot().catch((e) => { document.body.insertAdjacentHTML("afterbegin", '<p class="wrap empty">' + esc(cueI18n.t("Could not load data: {error}", { error: e.message })) + "</p>"); });

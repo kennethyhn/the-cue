@@ -4,7 +4,7 @@ const { money, short, num, esc, date, pct, json } = cue;
 async function boot() {
   const [meta, data] = await Promise.all([json("data/meta.json"), json("data/seasons.json")]);
   document.getElementById("top").innerHTML = cue.header("boxoffice", "Data captured " + meta.captured);
-  document.title = "Box office — The Cue";
+  document.title = cueI18n.t("Box office") + " — The Cue";
 
   const y = meta.year2026;
   const seasons = data.seasons;
@@ -29,24 +29,24 @@ async function boot() {
 
   document.getElementById("hero").innerHTML = `
     <div>
-      <span class="kicker">Broadway box office</span>
-      <h1>${short(y.gross)} in 2026, across ${num(y.weeks)} reported weeks.</h1>
-      <p>Weekly grosses in The Cue, grouped into ${seasons.length} seasons from ${esc(seasons[0].label)} to ${esc(seasons[seasons.length - 1].label)}. ${money(allTime)} in reported gross across the dataset.</p>
-      ${meta.currentStatsThrough ? `<p class="data-note" style="margin-top:10px">Current-production statistics updated through ${date(meta.currentStatsThrough)}; many other records retain the ${esc(meta.captured)} snapshot. Totals may be incomplete.</p>` : ""}
+      <span class="kicker">${cueI18n.t("Broadway box office")}</span>
+      <h1>${cueI18n.t("{gross} in 2026, across {weeks} reported weeks.", { gross: short(y.gross), weeks: num(y.weeks) })}</h1>
+      <p>${esc(cueI18n.t("Weekly grosses in The Cue, grouped into {count} seasons from {first} to {last}. {gross} in reported gross across the dataset.", { count: seasons.length, first: seasons[0].label, last: seasons[seasons.length - 1].label, gross: money(allTime) }))}</p>
+      ${meta.currentStatsThrough ? `<p class="data-note" style="margin-top:10px">${esc(cueI18n.t("Current-production statistics updated through {through}; many other records retain the {snapshot} snapshot. Totals may be incomplete.", { through: date(meta.currentStatsThrough), snapshot: meta.captured }))}</p>` : ""}
       <div class="badges" style="margin-top:18px">
-        <a class="badge" href="season.html">${seasons.length} seasons</a>
-        <span class="badge">${num(meta.weeklyRecords)} weekly records</span>
-        <span class="badge">${new Set(seasons.map((x) => x.label.slice(0, 4))).size} calendar years</span>
+        <a class="badge" href="season.html">${cueI18n.t("{count} seasons", { count: seasons.length })}</a>
+        <span class="badge">${cueI18n.t("{count} weekly records", { count: num(meta.weeklyRecords) })}</span>
+        <span class="badge">${cueI18n.t("{count} calendar years", { count: new Set(seasons.map((x) => x.label.slice(0, 4))).size })}</span>
       </div>
     </div>
     <div class="bo-card">
-      <div class="lab">Season to date · 2026</div>
+      <div class="lab">${cueI18n.t("Season to date · 2026")}</div>
       <div class="big">${short(y.gross)}</div>
       <div class="sub">${money(y.gross)} · ${date(y.first)} → ${date(y.last)}</div>
       <div class="bo-grid">
-        <div><span>Attendance</span><b>${num(y.attendance)}</b></div>
-        <div><span>Shows reporting</span><b>${num(y.shows)}</b></div>
-        <div><span>Weekly records</span><b>${num(y.weeks)}</b></div>
+        <div><span>${cueI18n.t("Attendance")}</span><b>${num(y.attendance)}</b></div>
+        <div><span>${cueI18n.t("Shows reporting")}</span><b>${num(y.shows)}</b></div>
+        <div><span>${cueI18n.t("Weekly records")}</span><b>${num(y.weeks)}</b></div>
       </div>
     </div>`;
 
@@ -56,14 +56,14 @@ async function boot() {
     ["Best season", esc(seasons.slice().sort((a, b) => b.gross - a.gross)[0].label), "by reported gross"],
     ["Average week", money(Math.round(allTime / Math.max(meta.weeklyRecords, 1))), "across the dataset"],
     ["Productions", num(meta.withStats), "with published weeks"],
-  ].map(([k, v, sub]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${esc(sub)}</div></div>`).join("");
+  ].map(([k, v, sub]) => `<div class="card"><div class="k">${cueI18n.t(k)}</div><div class="v">${v}</div><div class="s">${esc(cueI18n.t(sub))}</div></div>`).join("");
 
   const rows = seasons.slice().reverse().map((x) => `<div class="season-row">
       <a class="lab" href="season.html?season=${encodeURIComponent(x.label)}">${esc(x.label)}</a>
       <div class="bar"><i style="width:${Math.max(2, Math.round((x.gross / maxSeason) * 100))}%"></i></div>
       <div class="g">${money(x.gross)}</div>
-      <div class="a">${x.avgCap === null ? "—" : pct(x.avgCap)} capacity</div>
-      <div class="a">${num(x.weeks)} weeks</div>
+      <div class="a">${cueI18n.t("{capacity} capacity", { capacity: x.avgCap === null ? "—" : pct(x.avgCap) })}</div>
+      <div class="a">${cueI18n.t("{count} weeks", { count: num(x.weeks) })}</div>
     </div>`).join("");
 
   const decades = data.decades.map((d) => `<tr><td>${esc(d.decade)}</td><td class="num">${num(d.seasons)}</td>
@@ -76,23 +76,23 @@ async function boot() {
     <td class="num">${num(w.attendance)}</td><td class="num">${w.capacity === null ? "—" : pct(w.capacity)}</td></tr>`).join("");
 
   document.getElementById("body").innerHTML = `
-    <div class="section-title"><h2>Top 10 shows in 2026</h2>
-      <span class="hint">calendar-year gross · ${num(y26.weeks)} weeks · ${num(y26.shows)} shows reporting</span></div>
+    <div class="section-title"><h2>${cueI18n.t("Top 10 shows in 2026")}</h2>
+      <span class="hint">${cueI18n.t("calendar-year gross · {weeks} weeks · {shows} shows reporting", { weeks: num(y26.weeks), shows: num(y26.shows) })}</span></div>
     <div class="table-wrap"><table class="detail"><thead><tr>
-      <th class="num">#</th><th>Show</th><th>Share of 2026</th><th class="num">2026 gross</th>
-      <th class="num">Share %</th><th class="num">Weeks</th><th class="num">Attendance</th><th class="num">Avg capacity</th></tr></thead>
-      <tbody>${leaderRows || '<tr><td colspan="8" class="empty">No weekly records for 2026.</td></tr>'}</tbody>
-      <tfoot><tr><td colspan="2">Top 10 combined</td><td></td>
+      <th class="num">#</th><th>${cueI18n.t("Show")}</th><th>${cueI18n.t("Share of 2026")}</th><th class="num">${cueI18n.t("2026 gross")}</th>
+      <th class="num">${cueI18n.t("Share %")}</th><th class="num">${cueI18n.t("Weeks")}</th><th class="num">${cueI18n.t("Attendance")}</th><th class="num">${cueI18n.t("Avg capacity")}</th></tr></thead>
+      <tbody>${leaderRows || `<tr><td colspan="8" class="empty">${cueI18n.t("No weekly records for 2026.")}</td></tr>`}</tbody>
+      <tfoot><tr><td colspan="2">${cueI18n.t("Top 10 combined")}</td><td></td>
         <td class="num">${money(top10.reduce((n, x) => n + x.gross, 0))}</td>
         <td class="num">${y26.gross ? ((top10.reduce((n, x) => n + x.gross, 0) / y26.gross) * 100).toFixed(1) + "%" : "—"}</td>
         <td colspan="3"></td></tr></tfoot></table></div>
-    <div class="section-title"><h2>Gross by season</h2><span class="hint">click a season for its record</span></div>
+    <div class="section-title"><h2>${cueI18n.t("Gross by season")}</h2><span class="hint">${cueI18n.t("click a season for its record")}</span></div>
     ${rows}
-    <div class="section-title"><h2>By decade</h2><span class="hint">reported gross and average week</span></div>
-    <div class="table-wrap"><table class="detail"><thead><tr><th>Decade</th><th class="num">Seasons</th><th class="num">Weeks</th><th class="num">Gross</th><th class="num">Average week</th></tr></thead><tbody>${decades}</tbody></table></div>
-    <div class="section-title"><h2>Record weeks</h2><span class="hint">the 40 highest single-week grosses in the dataset</span></div>
-    <div class="table-wrap"><table class="detail"><thead><tr><th class="num">#</th><th>Show</th><th>Week ending</th><th class="num">Gross</th><th class="num">Attendance</th><th class="num">Capacity</th></tr></thead><tbody>${weeks}</tbody></table></div>`;
+    <div class="section-title"><h2>${cueI18n.t("By decade")}</h2><span class="hint">${cueI18n.t("reported gross and average week")}</span></div>
+    <div class="table-wrap"><table class="detail"><thead><tr><th>${cueI18n.t("Decade")}</th><th class="num">${cueI18n.t("Seasons")}</th><th class="num">${cueI18n.t("Weeks")}</th><th class="num">${cueI18n.t("Gross")}</th><th class="num">${cueI18n.t("Average week")}</th></tr></thead><tbody>${decades}</tbody></table></div>
+    <div class="section-title"><h2>${cueI18n.t("Record weeks")}</h2><span class="hint">${cueI18n.t("the 40 highest single-week grosses in the dataset")}</span></div>
+    <div class="table-wrap"><table class="detail"><thead><tr><th class="num">#</th><th>${cueI18n.t("Show")}</th><th>${cueI18n.t("Week ending")}</th><th class="num">${cueI18n.t("Gross")}</th><th class="num">${cueI18n.t("Attendance")}</th><th class="num">${cueI18n.t("Capacity")}</th></tr></thead><tbody>${weeks}</tbody></table></div>`;
 
-  document.getElementById("source").textContent = "Source: IBDB weekly box office (grosses courtesy of The Broadway League) · " + num(meta.weeklyRecords) + " weekly records · captured " + meta.captured;
+  document.getElementById("source").textContent = cueI18n.t("Source: IBDB weekly box office (grosses courtesy of The Broadway League) · {count} weekly records · captured {date}", { count: num(meta.weeklyRecords), date: meta.captured });
 }
-boot().catch((e) => { document.body.insertAdjacentHTML("afterbegin", '<p class="wrap empty">Error: ' + esc(e.message) + "</p>"); });
+boot().catch((e) => { document.body.insertAdjacentHTML("afterbegin", '<p class="wrap empty">' + esc(cueI18n.t("Error: {error}", { error: e.message })) + "</p>"); });

@@ -38,7 +38,7 @@ async function load() {
 function group(title, count, items, render, more) {
   if (!items.length) return "";
   return `<section class="res-group">
-    <h2>${esc(title)}<span class="hint">${num(count)} match${count === 1 ? "" : "es"}${more ? " · showing first " + items.length : ""}</span></h2>
+    <h2>${esc(cueI18n.t(title))}<span class="hint">${cueI18n.t(count === 1 ? "{count} match" : "{count} matches", { count: num(count) })}${more ? " · " + cueI18n.t("showing first {count}", { count: items.length }) : ""}</span></h2>
     ${items.map(render).join("")}
   </section>`;
 }
@@ -47,11 +47,11 @@ async function run(q) {
   const out = document.getElementById("results");
   const sub = document.getElementById("sub");
   if (!q || q.trim().length < MIN) {
-    out.innerHTML = '<p class="empty">Type at least ' + MIN + " characters. Try “Wicked”, “Audra”, “Shubert”, or “Best Musical”.</p>";
-    sub.textContent = "shows · people · theatres · awards";
+    out.innerHTML = '<p class="empty">' + esc(cueI18n.t("Type at least {min} characters. Try “Wicked”, “Audra”, “Shubert”, or “Best Musical”.", { min: MIN })) + "</p>";
+    sub.textContent = cueI18n.t("shows · people · theatres · awards");
     return;
   }
-  out.innerHTML = '<p class="empty">Searching…</p>';
+  out.innerHTML = '<p class="empty">' + cueI18n.t("Searching…") + "</p>";
   const db = await load();
 
   const shows = rank(db.shows, q, (x) => x.title + " " + (x.theatre || "") + " " + (x.type || ""));
@@ -60,26 +60,26 @@ async function run(q) {
   const awards = rank(db.awards, q, (a) => a.t + " " + a.cat + " " + a.aw);
 
   const sTop = shows.slice(0, 20), pTop = people.slice(0, 20), tTop = theatres.slice(0, 12), aTop = awards.slice(0, 20);
-  sub.textContent = num(shows.length) + " shows · " + num(people.length) + " people · " + num(theatres.length) + " theatres · " + num(awards.length) + " awards";
+  sub.textContent = cueI18n.t("{shows} shows · {people} people · {theatres} theatres · {awards} awards", { shows: num(shows.length), people: num(people.length), theatres: num(theatres.length), awards: num(awards.length) });
 
   out.innerHTML =
     group("Shows", shows.length, sTop, (s) => `<div class="res-item">
         <div><a href="show.html?id=${encodeURIComponent(s.id)}">${mark(s.title, q)}</a>
-        <div class="sub">${esc(s.type || "")}${s.theatre ? " · " + mark(s.theatre, q) : ""}${s.opening ? " · opened " + s.opening : ""}</div></div>
-        <div class="num">${s.gross ? short(s.gross) : "no data"}</div></div>`, shows.length > sTop.length) +
+        <div class="sub">${esc(s.type || "")}${s.theatre ? " · " + mark(s.theatre, q) : ""}${s.opening ? " · " + esc(cueI18n.t("opened {date}", { date: s.opening })) : ""}</div></div>
+        <div class="num">${s.gross ? short(s.gross) : cueI18n.t("no data")}</div></div>`, shows.length > sTop.length) +
     group("People", people.length, pTop, (p) => `<div class="res-item">
         <div><a href="person.html?id=${encodeURIComponent(p[0])}">${mark(p[1], q)}</a></div>
-        <div class="num">${num(p[2])} credits</div></div>`, people.length > pTop.length) +
+        <div class="num">${cueI18n.t("{count} credits", { count: num(p[2]) })}</div></div>`, people.length > pTop.length) +
     group("Theatres", theatres.length, tTop, (t) => `<div class="res-item">
         <div><a href="theatre-record.html?id=${encodeURIComponent(t.id)}">${mark(t.name, q)}</a>
-        <div class="sub">${num(t.shows)} productions${t.seats ? " · " + num(t.seats) + " seats" : ""}${t.built ? " · built " + t.built : ""}${t.address ? " · " + esc(t.address) : ""}</div></div>
+        <div class="sub">${cueI18n.t("{count} productions", { count: num(t.shows) })}${t.seats ? " · " + cueI18n.t("{count} seats", { count: num(t.seats) }) : ""}${t.built ? " · " + esc(cueI18n.t("built {year}", { year: t.built })) : ""}${t.address ? " · " + esc(t.address) : ""}</div></div>
         <div class="num">${t.gross ? short(t.gross) : ""}</div></div>`, theatres.length > tTop.length) +
     group("Awards", awards.length, aTop, (a) => `<div class="res-item">
         <div><a href="show.html?id=${encodeURIComponent(a.id)}">${mark(a.t, q)}</a>
         <div class="sub">${esc(a.aw)} · ${mark(a.cat, q)} · ${esc(a.y)}</div></div>
-        <div class="num">${/winner/i.test(a.o) ? "Winner" : "Nominee"}</div></div>`, awards.length > aTop.length);
+        <div class="num">${cueI18n.t(/winner/i.test(a.o) ? "Winner" : "Nominee")}</div></div>`, awards.length > aTop.length);
 
-  if (!out.innerHTML) out.innerHTML = '<p class="empty">No matches for “' + esc(q) + "”.</p>";
+  if (!out.innerHTML) out.innerHTML = '<p class="empty">' + esc(cueI18n.t("No matches for “{query}”.", { query: q })) + "</p>";
 }
 
 async function boot() {
@@ -88,8 +88,8 @@ async function boot() {
   const q = new URLSearchParams(location.search).get("q") || "";
   const input = document.getElementById("q");
   input.value = q;
-  document.getElementById("title").textContent = q ? "Results for “" + q + "”" : "Search";
-  document.title = (q ? q + " — " : "") + "Search — The Cue";
+  document.getElementById("title").textContent = q ? cueI18n.t("Results for “{query}”", { query: q }) : cueI18n.t("Search");
+  document.title = (q ? q + " — " : "") + cueI18n.t("Search") + " — The Cue";
   let timer = null;
   input.addEventListener("input", () => {
     clearTimeout(timer);
@@ -98,11 +98,11 @@ async function boot() {
       const url = new URL(location.href);
       if (v) url.searchParams.set("q", v); else url.searchParams.delete("q");
       history.replaceState(null, "", url);
-      document.getElementById("title").textContent = v ? "Results for “" + v + "”" : "Search";
+      document.getElementById("title").textContent = v ? cueI18n.t("Results for “{query}”", { query: v }) : cueI18n.t("Search");
       run(v);
     }, 220);
   });
-  document.getElementById("source").textContent = "Search covers " + num(meta.productions) + " productions, " + num(meta.people) + " people, " + num(meta.theatres) + " theatres and " + num(meta.awards) + " award entries.";
+  document.getElementById("source").textContent = cueI18n.t("Search covers {productions} productions, {people} people, {theatres} theatres and {awards} award entries.", { productions: num(meta.productions), people: num(meta.people), theatres: num(meta.theatres), awards: num(meta.awards) });
   run(q);
 }
-boot().catch((e) => { document.getElementById("results").innerHTML = '<p class="empty">Error: ' + esc(e.message) + "</p>"; });
+boot().catch((e) => { document.getElementById("results").innerHTML = '<p class="empty">' + esc(cueI18n.t("Error: {error}", { error: e.message })) + "</p>"; });

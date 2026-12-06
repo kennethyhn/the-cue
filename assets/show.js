@@ -17,7 +17,7 @@ function groupBySeason(weekly) {
   const out = [];
   let cur = null;
   for (const w of weekly) {
-    const s = w.s || "unlabelled";
+    const s = w.s || cueI18n.t("unlabelled");
     if (!cur || cur.season !== s) { cur = { season: s, rows: [], gross: 0, att: 0, caps: [] }; out.push(cur); }
     cur.rows.push(w);
     cur.gross += w.g || 0;
@@ -37,21 +37,21 @@ function seasonTable(g) {
     <td class="num">${w.c === null || w.c === undefined ? "—" : pct(w.c)}</td>
     <td class="num">${num(w.pv)}</td>
     <td class="num">${num(w.pf)}</td></tr>`).join("");
-  return `<div class="season-body"><table class="detail"><thead><tr><th>Week ending</th><th class="num">Gross</th>
-    <th class="num">Gross pot. %</th><th class="num">Attendance</th><th class="num">Capacity %</th>
-    <th class="num">Previews</th><th class="num">Performances</th></tr></thead>
+  return `<div class="season-body"><table class="detail"><thead><tr><th>${cueI18n.t("Week ending")}</th><th class="num">${cueI18n.t("Gross")}</th>
+    <th class="num">${cueI18n.t("Gross pot. %")}</th><th class="num">${cueI18n.t("Attendance")}</th><th class="num">${cueI18n.t("Capacity %")}</th>
+    <th class="num">${cueI18n.t("Previews")}</th><th class="num">${cueI18n.t("Performances")}</th></tr></thead>
     <tbody>${rows}</tbody>
-    <tfoot><tr><td>Season total</td><td class="num">${money(g.gross)}</td><td></td><td class="num">${num(g.att)}</td>
-    <td class="num">${g.avgCap === null ? "—" : pct(g.avgCap)}</td><td colspan="2">avg capacity</td></tr></tfoot></table></div>`;
+    <tfoot><tr><td>${cueI18n.t("Season total")}</td><td class="num">${money(g.gross)}</td><td></td><td class="num">${num(g.att)}</td>
+    <td class="num">${g.avgCap === null ? "—" : pct(g.avgCap)}</td><td colspan="2">${cueI18n.t("avg capacity")}</td></tr></tfoot></table></div>`;
 }
 
 function seasonBlock(g, open) {
   return `<details class="season"${open ? " open" : ""}>
     <summary>
       <span class="se">${esc(g.season)}</span>
-      <span class="wk">${g.rows.length} week${g.rows.length === 1 ? "" : "s"} · ${date(g.rows[0].w)} → ${date(g.rows[g.rows.length - 1].w)}</span>
+      <span class="wk">${cueI18n.t(g.rows.length === 1 ? "{count} week" : "{count} weeks", { count: g.rows.length })} · ${date(g.rows[0].w)} → ${date(g.rows[g.rows.length - 1].w)}</span>
       <span class="g">${money(g.gross)}</span>
-      <span class="a">${num(g.att)} admissions</span>
+      <span class="a">${cueI18n.t("{count} admissions", { count: num(g.att) })}</span>
       <span class="chev">▸</span>
     </summary>
     ${seasonTable(g)}
@@ -97,7 +97,7 @@ async function boot() {
   const meta = await json("data/meta.json");
   document.getElementById("top").innerHTML = cue.header("shows", "Data captured " + meta.captured);
   const id = new URLSearchParams(location.search).get("id");
-  if (!id) { document.getElementById("head").innerHTML = '<p class="empty">No production id given.</p>'; return; }
+  if (!id) { document.getElementById("head").innerHTML = `<p class="empty">${cueI18n.t("No production id given.")}</p>`; return; }
 
   let theatreIds = new Map();
   try {
@@ -117,30 +117,30 @@ async function boot() {
   if (!d) {
     const c = await json("data/cast.json");
     const rec = c[id];
-    if (!rec) { document.getElementById("head").innerHTML = '<p class="empty">Production ' + esc(id) + " not found.</p>"; return; }
+    if (!rec) { document.getElementById("head").innerHTML = `<p class="empty">${esc(cueI18n.t("Production {id} not found.", { id }))}</p>`; return; }
     const cast = rec.pe || [];
     document.title = rec.t + " — The Cue";
     document.getElementById("head").innerHTML = `
       <h1 class="show-title">${esc(rec.t)}</h1>
-      <p class="show-sub">${esc(rec.ty || "Production")}${rec.th ? " · " + esc(rec.th) : ""}</p>
+      <p class="show-sub">${esc(rec.ty || cueI18n.t("Production"))}${rec.th ? " · " + esc(rec.th) : ""}</p>
       <div class="badges">
-        <span class="badge grey">No statistics section on IBDB</span>
-        ${rec.o ? `<span class="badge">Opened ${date(rec.o)}</span>` : ""}
-        ${rec.c ? `<span class="badge">Closed ${date(rec.c)}</span>` : ""}
+        <span class="badge grey">${cueI18n.t("No statistics section on IBDB")}</span>
+        ${rec.o ? `<span class="badge">${cueI18n.t("Opened {date}", { date: date(rec.o) })}</span>` : ""}
+        ${rec.c ? `<span class="badge">${cueI18n.t("Closed {date}", { date: date(rec.c) })}</span>` : ""}
       </div>`;
     document.getElementById("cards").innerHTML = [
       ["Performances", num(rec.pf), "IBDB profile total"],
       ["Previews", num(rec.pv), "IBDB profile total"],
       ["Theatre", esc(rec.th || "—"), ""],
       ["People", num(cast.length), "opening-night cast"],
-    ].map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></div>`).join("");
+    ].map(([k, v, s]) => `<div class="card"><div class="k">${cueI18n.t(k)}</div><div class="v">${v}</div><div class="s">${esc(cueI18n.t(s))}</div></div>`).join("");
     document.getElementById("body").innerHTML = `
       ${aboutBlock(en, rec.t)}
-      <div class="section-title"><h2>Opening-night cast</h2><span class="hint">${cast.length} people</span></div>
-      ${cast.length ? `<div class="badges">${cast.map((p) => `<span class="badge">${esc(p.n)}${p.r ? ` <em style="opacity:.7">${esc(p.r)}</em>` : ""}</span>`).join("")}</div>` : '<p class="empty">IBDB lists no cast for this production.</p>'}
+      <div class="section-title"><h2>${cueI18n.t("Opening-night cast")}</h2><span class="hint">${cueI18n.t("{count} people", { count: cast.length })}</span></div>
+      ${cast.length ? `<div class="badges">${cast.map((p) => `<span class="badge">${esc(p.n)}${p.r ? ` <em style="opacity:.7">${esc(p.r)}</em>` : ""}</span>`).join("")}</div>` : `<p class="empty">${cueI18n.t("IBDB lists no cast for this production.")}</p>`}
       ${theatreBlock(en, null, theatreIds)}
-      <p class="hint" style="margin-top:16px">IBDB publishes no weekly box office for this production, so there is no gross or attendance to report.</p>`;
-    document.getElementById("source").textContent = "Source: IBDB production record " + (rec.u || "") + " · captured " + meta.captured;
+      <p class="hint" style="margin-top:16px">${cueI18n.t("IBDB publishes no weekly box office for this production, so there is no gross or attendance to report.")}</p>`;
+    document.getElementById("source").textContent = cueI18n.t("Source: IBDB production record {url} · captured {date}", { url: rec.u || "", date: meta.captured });
     return;
   }
 
@@ -156,21 +156,21 @@ async function boot() {
 
   document.getElementById("head").innerHTML = `
     <div class="${cur && cur.logo ? "show-hero" : ""}">
-      ${cur && cur.logo ? `<a href="#box-office" title="Jump to weekly statistics"><img class="art-lg" src="${esc(cur.logo)}" alt="${esc(d.title)} artwork"></a>` : ""}
+      ${cur && cur.logo ? `<a href="#box-office" title="${cueI18n.t("Jump to weekly statistics")}"><img class="art-lg" src="${esc(cur.logo)}" alt="${esc(cueI18n.t("{title} artwork", { title: d.title }))}"></a>` : ""}
       <div>
         <h1 class="show-title">${esc(d.title)}</h1>
-        <p class="show-sub">${esc([d.kind, d.edition].filter(Boolean).join(" · ") || "Production")}${d.theatre.length ? " · " + esc(d.theatre.map((t) => t.name).join("; ")) : ""}</p>
+        <p class="show-sub">${esc([d.kind, d.edition].filter(Boolean).join(" · ") || cueI18n.t("Production"))}${d.theatre.length ? " · " + esc(d.theatre.map((t) => t.name).join("; ")) : ""}</p>
         <div class="badges">
-          ${d.opening ? `<span class="badge">Opened ${date(d.opening)}</span>` : ""}
-          ${d.preview ? `<span class="badge">First preview ${date(d.preview)}</span>` : ""}
-          ${d.closing ? `<span class="badge">${cur ? "Scheduled to close" : "Closed"} ${date(d.closing)}</span>` : ""}
-          ${d.performances ? `<span class="badge">${num(d.performances)} performances</span>` : ""}
-          <span class="badge gold">${num(d.weekly.length)} weeks of box office</span>
+          ${d.opening ? `<span class="badge">${cueI18n.t("Opened {date}", { date: date(d.opening) })}</span>` : ""}
+          ${d.preview ? `<span class="badge">${cueI18n.t("First preview {date}", { date: date(d.preview) })}</span>` : ""}
+          ${d.closing ? `<span class="badge">${cueI18n.t(cur ? "Scheduled to close" : "Closed")} ${date(d.closing)}</span>` : ""}
+          ${d.performances ? `<span class="badge">${cueI18n.t("{count} performances", { count: num(d.performances) })}</span>` : ""}
+          <span class="badge gold">${cueI18n.t("{count} weeks of box office", { count: num(d.weekly.length) })}</span>
         </div>
         <div class="acts" style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
-          ${cur ? `<a class="btn primary" href="#box-office">Weekly statistics</a>` : ""}
-          ${cur && cur.tickets ? `<a class="btn" href="${esc(cur.tickets)}" target="_blank" rel="noopener">Buy tickets</a>` : ""}
-          ${cur && cur.official ? `<a class="btn" href="${esc(cur.official)}" target="_blank" rel="noopener">Official website</a>` : ""}
+          ${cur ? `<a class="btn primary" href="#box-office">${cueI18n.t("Weekly statistics")}</a>` : ""}
+          ${cur && cur.tickets ? `<a class="btn" href="${esc(cur.tickets)}" target="_blank" rel="noopener">${cueI18n.t("Buy tickets")}</a>` : ""}
+          ${cur && cur.official ? `<a class="btn" href="${esc(cur.official)}" target="_blank" rel="noopener">${cueI18n.t("Official website")}</a>` : ""}
           ${cur && cur.playbill ? `<a class="btn ghost" href="${esc(cur.playbill)}" target="_blank" rel="noopener">Playbill</a>` : ""}
         </div>
       </div>
@@ -195,43 +195,43 @@ async function boot() {
     ["Average week", money(Math.round(gross / Math.max(d.weekly.length, 1))), "gross per week"],
     ["Avg capacity", pct(avgCap), "of the house"],
     ["Seasons", num(seasons.length), "grouped below"],
-    ["Current cast", num(cast.members.length), cast.characters + (cast.characters === 1 ? " character" : " characters")],
-  ].map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></div>`).join("");
+    ["Current cast", num(cast.members.length), cueI18n.t(cast.characters === 1 ? "{count} character" : "{count} characters", { count: cast.characters })],
+  ].map(([k, v, s]) => `<div class="card"><div class="k">${cueI18n.t(k)}</div><div class="v">${v}</div><div class="s">${esc(cueI18n.t(s))}</div></div>`).join("");
 
   const awardRows = d.awards.map((a) => `<tr><td class="num">${a.y || "—"}</td><td>${esc(a.aw)}</td><td>${esc(a.cat)}</td>
     <td>${/winner/i.test(a.o || "") ? '<span class="badge gold">' : /nominee/i.test(a.o || "") ? '<span class="badge grey">' : "<span>"}${esc(a.o)}</span></td></tr>`).join("");
   const songRows = d.songs.map((s) => `<tr><td>${esc(s.act)}</td><td>${esc(s.song)}</td><td>${esc(s.by || "—")}</td></tr>`).join("");
-  const peopleRows = d.people.map((p) => { const m = String(p.url || "").match(/-(\d+)$/); const who = p.name ? (m ? `<a href="person.html?id=${encodeURIComponent(m[1])}">${esc(p.name)}</a>` : esc(p.name)) : "(not attributed to one person)"; return `<tr><td>${esc(p.section)}</td><td>${who}</td><td>${esc(p.credit && p.credit !== p.name ? p.credit : "")}</td></tr>`; }).join("");
+  const peopleRows = d.people.map((p) => { const m = String(p.url || "").match(/-(\d+)$/); const who = p.name ? (m ? `<a href="person.html?id=${encodeURIComponent(m[1])}">${esc(p.name)}</a>` : esc(p.name)) : cueI18n.t("(not attributed to one person)"); return `<tr><td>${esc(p.section)}</td><td>${who}</td><td>${esc(p.credit && p.credit !== p.name ? p.credit : "")}</td></tr>`; }).join("");
 
   document.getElementById("body").innerHTML = `
     ${aboutBlock(en, d.title)}
     <div class="section-title" id="cast">
-      <h2>${esc(cast.label)}</h2>
-      <span class="hint">${cast.members.length} performers · ${cast.characters} characters${(function () { const n = cast.members.filter((m) => { const h = photoFor(m.name); return h && h.img; }).length; return n ? " · " + n + " headshots via Playbill" : ""; })()}</span>
+      <h2>${esc(cueI18n.t(cast.label))}</h2>
+      <span class="hint">${cueI18n.t("{count} performers", { count: cast.members.length })} · ${cueI18n.t("{count} characters", { count: cast.characters })}${(function () { const n = cast.members.filter((m) => { const h = photoFor(m.name); return h && h.img; }).length; return n ? " · " + cueI18n.t("{count} headshots via Playbill", { count: n }) : ""; })()}</span>
     </div>
     ${cast.members.length
       ? `<div class="cast-grid">${cast.members.map((m) => castCard(m, idx, personIds)).join("")}</div>`
-      : '<p class="empty">IBDB does not list a current cast for this production.</p>'}
+      : `<p class="empty">${cueI18n.t("IBDB does not list a current cast for this production.")}</p>`}
 
     <div class="section-title" id="box-office">
-      <h2>Weekly box office</h2>
-      <span class="hint">${num(d.weekly.length)} weeks · ${num(seasons.length)} seasons · ${date(d.weekly[0] && d.weekly[0].w)} → ${date(d.weekly[d.weekly.length - 1] && d.weekly[d.weekly.length - 1].w)}</span>
+      <h2>${cueI18n.t("Weekly box office")}</h2>
+      <span class="hint">${cueI18n.t("{count} weeks", { count: num(d.weekly.length) })} · ${cueI18n.t("{count} seasons", { count: num(seasons.length) })} · ${date(d.weekly[0] && d.weekly[0].w)} → ${date(d.weekly[d.weekly.length - 1] && d.weekly[d.weekly.length - 1].w)}</span>
     </div>
-    <p class="hint" style="margin:-4px 0 10px">Grouped by season. Open a season to see its individual weeks; the latest season is expanded by default.</p>
+    <p class="hint" style="margin:-4px 0 10px">${cueI18n.t("Grouped by season. Open a season to see its individual weeks; the latest season is expanded by default.")}</p>
     ${sparkline(d.weekly)}
     ${seasons.slice().reverse().map((g, i) => seasonBlock(g, i === 0)).join("")}
 
-    <div class="section-title"><h2>Awards</h2><span class="hint">${d.awards.length} entries</span></div>
-    ${d.awards.length ? `<div class="table-wrap"><table class="detail"><thead><tr><th class="num">Year</th><th>Award</th><th>Category</th><th>Outcome</th></tr></thead><tbody>${awardRows}</tbody></table></div>` : '<p class="empty">No awards recorded.</p>'}
-    <div class="section-title"><h2>Songs</h2><span class="hint">${d.songs.length} entries</span></div>
-    ${d.songs.length ? `<div class="table-wrap"><table class="detail"><thead><tr><th>Act</th><th>Song</th><th>Sung by</th></tr></thead><tbody>${songRows}</tbody></table></div>` : '<p class="empty">No song list recorded.</p>'}
-    <div class="section-title"><h2>All credits</h2><span class="hint">${d.people.length} rows — opening night, replacements, staff</span></div>
-    ${d.people.length ? `<div class="table-wrap" style="max-height:520px"><table class="detail"><thead><tr><th>Section</th><th>Person</th><th>Credit / role</th></tr></thead><tbody>${peopleRows}</tbody></table></div>` : '<p class="empty">No people recorded.</p>'}
+    <div class="section-title"><h2>${cueI18n.t("Awards")}</h2><span class="hint">${cueI18n.t("{count} entries", { count: d.awards.length })}</span></div>
+    ${d.awards.length ? `<div class="table-wrap"><table class="detail"><thead><tr><th class="num">${cueI18n.t("Year")}</th><th>${cueI18n.t("Award")}</th><th>${cueI18n.t("Category")}</th><th>${cueI18n.t("Outcome")}</th></tr></thead><tbody>${awardRows}</tbody></table></div>` : `<p class="empty">${cueI18n.t("No awards recorded.")}</p>`}
+    <div class="section-title"><h2>${cueI18n.t("Songs")}</h2><span class="hint">${cueI18n.t("{count} entries", { count: d.songs.length })}</span></div>
+    ${d.songs.length ? `<div class="table-wrap"><table class="detail"><thead><tr><th>${cueI18n.t("Act")}</th><th>${cueI18n.t("Song")}</th><th>${cueI18n.t("Sung by")}</th></tr></thead><tbody>${songRows}</tbody></table></div>` : `<p class="empty">${cueI18n.t("No song list recorded.")}</p>`}
+    <div class="section-title"><h2>${cueI18n.t("All credits")}</h2><span class="hint">${cueI18n.t("{count} rows — opening night, replacements, staff", { count: d.people.length })}</span></div>
+    ${d.people.length ? `<div class="table-wrap" style="max-height:520px"><table class="detail"><thead><tr><th>${cueI18n.t("Section")}</th><th>${cueI18n.t("Person")}</th><th>${cueI18n.t("Credit / role")}</th></tr></thead><tbody>${peopleRows}</tbody></table></div>` : `<p class="empty">${cueI18n.t("No people recorded.")}</p>`}
     ${theatreBlock(en, d.theatre, theatreIds)}`;
 
-  document.getElementById("source").textContent = "Sources: IBDB production record " + (d.url || "") +
-    (en.playbill ? " · Playbill " + en.playbill : "") + " · original snapshot " + meta.captured +
-    (d.statsCaptured ? " · production statistics updated " + d.statsCaptured : "");
+  document.getElementById("source").textContent = cueI18n.t("Sources: IBDB production record {url}", { url: d.url || "" }) +
+    (en.playbill ? " · Playbill " + en.playbill : "") + " · " + cueI18n.t("original snapshot {date}", { date: meta.captured }) +
+    (d.statsCaptured ? " · " + cueI18n.t("production statistics updated {date}", { date: d.statsCaptured }) : "");
 }
 
 /* ---------- current cast (roles captured from IBDB's #CurrentCast block) ---------- */
@@ -264,14 +264,14 @@ function aboutBlock(en, title) {
   const blurb = en.blurb;
   if (!pb && !wiki && !blurb) return "";
   return `<section class="about">
-    <h2>About ${esc(title)}</h2>
+    <h2>${esc(cueI18n.t("About {title}", { title }))}</h2>
     ${pb ? `<p class="blurb">${esc(pb)}</p>` : ""}
     ${!pb && blurb ? `<p class="blurb">${esc(blurb)}</p>` : ""}
     ${wiki ? `<p>${esc(wiki.text)}</p>` : ""}
     <span class="src">
-      ${pb || blurb ? `Synopsis: <a href="${esc(en.playbill || "#")}" target="_blank" rel="noopener">Playbill</a> (quoted for reference)` : ""}
+      ${pb || blurb ? `${cueI18n.t("Synopsis:")} <a href="${esc(en.playbill || "#")}" target="_blank" rel="noopener">Playbill</a> ${cueI18n.t("(quoted for reference)")}` : ""}
       ${wiki && (pb || blurb) ? " · " : ""}
-      ${wiki && wiki.url ? `Background: <a href="${esc(wiki.url)}" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA)` : ""}
+      ${wiki && wiki.url ? `${cueI18n.t("Background:")} <a href="${esc(wiki.url)}" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA)` : ""}
     </span>
   </section>`;
 }
@@ -283,19 +283,19 @@ function theatreBlock(en, theatres, theatreIds) {
   if (!name) return "";
   const tid = theatreIds && theatreIds.get(normName(name));
   const href = tid ? "theatre-record.html?id=" + encodeURIComponent(tid) : "theatre.html?q=" + encodeURIComponent(name);
-  const runs = (theatres || []).map((x) => `${esc(x.name)}${x.start ? " · " + date(x.start) + " → " + (x.end ? date(x.end) : "open") : ""}`).join("<br>");
+  const runs = (theatres || []).map((x) => `${esc(x.name)}${x.start ? " · " + date(x.start) + " → " + (x.end ? date(x.end) : cueI18n.t("open")) : ""}`).join("<br>");
   const photo = t && t.photo
-    ? `<a href="${href}" title="Theatre record"><img class="theatre-photo" src="${esc(t.photo)}" alt="${esc(name)}"></a>`
-    : `<a href="${href}" title="Theatre record" class="theatre-photo" style="display:flex;align-items:center;justify-content:center;color:#a99c86;font-family:var(--serif)">${esc(name)}</a>`;
-  return `<div class="section-title"><h2>Theatre</h2></div>
+    ? `<a href="${href}" title="${cueI18n.t("Theatre record")}"><img class="theatre-photo" src="${esc(t.photo)}" alt="${esc(name)}"></a>`
+    : `<a href="${href}" title="${cueI18n.t("Theatre record")}" class="theatre-photo" style="display:flex;align-items:center;justify-content:center;color:#a99c86;font-family:var(--serif)">${esc(name)}</a>`;
+  return `<div class="section-title"><h2>${cueI18n.t("Theatre")}</h2></div>
     <div class="theatre-block">
-      <div>${photo}${t && t.credit ? `<div class="credit">Photo: ${esc(t.credit)}${t.licence ? " · " + esc(t.licence) : ""}${t.page ? ` · <a href="${esc(t.page)}" target="_blank" rel="noopener">source</a>` : ""}</div>` : ""}</div>
+      <div>${photo}${t && t.credit ? `<div class="credit">${cueI18n.t("Photo:")} ${esc(t.credit)}${t.licence ? " · " + esc(t.licence) : ""}${t.page ? ` · <a href="${esc(t.page)}" target="_blank" rel="noopener">${cueI18n.t("source")}</a>` : ""}</div>` : ""}</div>
       <div>
         <h3><a href="${href}">${esc(name)}</a></h3>
-        <p class="meta">${runs || "Run dates not recorded."}</p>
-        <a class="btn ghost" href="${href}">Theatre record →</a>
+        <p class="meta">${runs || cueI18n.t("Run dates not recorded.")}</p>
+        <a class="btn ghost" href="${href}">${cueI18n.t("Theatre record →")}</a>
       </div>
     </div>`;
 }
 
-boot().catch((e) => { document.getElementById("head").innerHTML = '<p class="empty">Error: ' + esc(e.message) + "</p>"; });
+boot().catch((e) => { document.getElementById("head").innerHTML = '<p class="empty">' + esc(cueI18n.t("Error: {error}", { error: e.message })) + "</p>"; });

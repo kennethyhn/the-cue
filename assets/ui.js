@@ -7,6 +7,11 @@ const cue = {
   short(n) {
     if (!n) return "$0";
     const a = Math.abs(n);
+    if (cueI18n.language !== "en") {
+      if (a >= 1e8) return "$" + (n / 1e8).toFixed(2) + (cueI18n.language === "zh-Hant" ? "億" : "亿");
+      if (a >= 1e4) return "$" + (n / 1e4).toFixed(1) + (cueI18n.language === "zh-Hant" ? "萬" : "万");
+      return "$" + Math.round(n).toLocaleString("en-US");
+    }
     if (a >= 1e9) return "$" + (n / 1e9).toFixed(2) + "bn";
     if (a >= 1e6) return "$" + (n / 1e6).toFixed(1) + "m";
     if (a >= 1e3) return "$" + (n / 1e3).toFixed(0) + "k";
@@ -21,13 +26,17 @@ const cue = {
   },
   date(iso) {
     if (!iso) return "—";
-    return new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    const options = { day: "2-digit", month: "short", year: "numeric" };
+    if (cueI18n.language !== "en") options.timeZone = "UTC";
+    return new Date(iso + "T00:00:00Z").toLocaleDateString(cueI18n.language === "en" ? "en-GB" : cueI18n.language, options);
   },
   pct(n) { return n === null || n === undefined ? "—" : Number(n).toFixed(1) + "%"; },
 
   // renders the shared header, highlighting the active section
   header(active, note) {
     const items = [["index.html", "Home", "home"], ["shows.html", "Shows", "shows"], ["season.html", "Seasons", "seasons"], ["people.html", "People", "people"], ["theatre.html", "Theatres", "theatre"], ["awards.html", "Awards", "awards"], ["box-office.html", "Box Office", "boxoffice"], ["data.html", "Data", "data"]];
+    const captured = /^Data captured (.+)$/.exec(note || "");
+    const translatedNote = captured ? cueI18n.t("Data captured {date}", { date: captured[1] }) : cueI18n.t(note || "");
     return `<header class="topbar"><div class="wrap">
       <a class="brand" href="index.html">
         <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
@@ -39,10 +48,13 @@ const cue = {
         The Cue
       </a>
       <nav class="nav">
-        ${items.map(([href, label, key]) => `<a href="${href}"${key === active ? ' class="active"' : ""}>${label}</a>`).join("")}
+        ${items.map(([href, label, key]) => `<a href="${href}"${key === active ? ' class="active"' : ""}>${cueI18n.t(label)}</a>`).join("")}
       </nav>
-      <form class="hsearch" action="search.html"><input name="q" type="search" placeholder="Search shows, people, theatres" aria-label="Search"></form>
-      <div class="topnote">${note || ""}</div>
+      <form class="hsearch" action="search.html"><input name="q" type="search" placeholder="${cueI18n.t("Search shows, people, theatres")}" aria-label="${cueI18n.t("Search")}"></form>
+      <select class="language" aria-label="${cueI18n.t("Language")}">
+        ${[["en", "English"], ["zh-Hant", "繁體中文"], ["zh-Hans", "简体中文"]].map(([value, label]) => `<option value="${value}"${value === cueI18n.language ? " selected" : ""}>${label}</option>`).join("")}
+      </select>
+      <div class="topnote">${cue.esc(translatedNote)}</div>
     </div></header>`;
   },
 
@@ -53,3 +65,7 @@ const cue = {
     return r.json();
   },
 };
+
+document.addEventListener("change", (event) => {
+  if (event.target.matches(".language")) cueI18n.setLanguage(event.target.value);
+});

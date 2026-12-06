@@ -43,7 +43,7 @@ function render() {
     </tr>`;
   }).join("");
   const pages = Math.max(1, Math.ceil(VIEW.length / PAGE_SIZE));
-  document.getElementById("pageInfo").textContent = `Page ${page + 1} of ${pages} · ${num(VIEW.length)} entries`;
+  document.getElementById("pageInfo").textContent = cueI18n.t("Page {page} of {pages} · {count} {item}", { page: page + 1, pages, count: num(VIEW.length), item: cueI18n.t("entries") });
   document.getElementById("prev").disabled = page === 0;
   document.getElementById("next").disabled = page >= pages - 1;
 }
@@ -51,9 +51,9 @@ function render() {
 async function boot() {
   const meta = await json("data/meta.json");
   document.getElementById("top").innerHTML = cue.header("awards", "Data captured " + meta.captured);
-  document.getElementById("foot").textContent = "The Cue · award records read from IBDB production pages · captured " + meta.captured;
+  document.getElementById("foot").textContent = cueI18n.t("The Cue · award records read from IBDB production pages · captured {date}", { date: meta.captured });
   ALL = await json("data/awards.json");
-  document.getElementById("sub").textContent = num(ALL.length) + " award entries · " + ALL.filter((a) => outcomeOf(a.o) === "Winner").length + " wins";
+  document.getElementById("sub").textContent = cueI18n.t("{count} award entries · {wins} wins", { count: num(ALL.length), wins: ALL.filter((a) => outcomeOf(a.o) === "Winner").length });
 
   const bodies = [...new Set(ALL.map((a) => a.aw).filter(Boolean))].sort();
   const selA = document.getElementById("awardFilter");
@@ -68,4 +68,4 @@ async function boot() {
   document.getElementById("next").addEventListener("click", () => { page++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
   apply();
 }
-boot().catch((e) => { document.body.insertAdjacentHTML("afterbegin", '<p class="wrap empty">Could not load data: ' + esc(e.message) + "</p>"); });
+boot().catch((e) => { document.body.insertAdjacentHTML("afterbegin", '<p class="wrap empty">' + esc(cueI18n.t("Could not load data: {error}", { error: e.message })) + "</p>"); });

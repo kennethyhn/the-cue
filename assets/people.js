@@ -23,7 +23,7 @@ function render() {
     <td>${esc(p.s.slice(0, 6).join(" · "))}${p.s.length > 6 ? " …" : ""}</td>
   </tr>`).join("");
   const pages = Math.max(1, Math.ceil(VIEW.length / PAGE_SIZE));
-  document.getElementById("pageInfo").textContent = `Page ${page + 1} of ${pages} · ${num(VIEW.length)} people`;
+  document.getElementById("pageInfo").textContent = cueI18n.t("Page {page} of {pages} · {count} {item}", { page: page + 1, pages, count: num(VIEW.length), item: cueI18n.t("people") });
   document.getElementById("prev").disabled = page === 0;
   document.getElementById("next").disabled = page >= pages - 1;
 }
@@ -31,13 +31,13 @@ function render() {
 async function boot() {
   const meta = await json("data/meta.json");
   document.getElementById("top").innerHTML = cue.header("people", "Data captured " + meta.captured);
-  document.getElementById("foot").textContent = "The Cue · people credited in IBDB production records · captured " + meta.captured;
+  document.getElementById("foot").textContent = cueI18n.t("The Cue · people credited in IBDB production records · captured {date}", { date: meta.captured });
   ALL = await json("data/people.json");
-  document.getElementById("sub").textContent = num(ALL.length) + " credited people";
+  document.getElementById("sub").textContent = cueI18n.t("{count} credited people", { count: num(ALL.length) });
   document.getElementById("q").addEventListener("input", apply);
   document.getElementById("sortBy").addEventListener("change", apply);
   document.getElementById("prev").addEventListener("click", () => { if (page > 0) { page--; render(); window.scrollTo({ top: 0, behavior: "smooth" }); } });
   document.getElementById("next").addEventListener("click", () => { page++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
   apply();
 }
-boot().catch((e) => { document.body.insertAdjacentHTML("afterbegin", '<p class="wrap empty">Could not load data: ' + esc(e.message) + "</p>"); });
+boot().catch((e) => { document.body.insertAdjacentHTML("afterbegin", '<p class="wrap empty">' + esc(cueI18n.t("Could not load data: {error}", { error: e.message })) + "</p>"); });

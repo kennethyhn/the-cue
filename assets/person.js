@@ -27,7 +27,7 @@ async function boot() {
   }
 
   if (!person) {
-    document.getElementById("head").innerHTML = '<p class="empty">Person not found. Try <a href="search.html">search</a>.</p>';
+    document.getElementById("head").innerHTML = `<p class="empty">${cueI18n.t("Person not found.")} ${cueI18n.t("Try")} <a href="search.html">${cueI18n.t("search")}</a>.</p>`;
     return;
   }
 
@@ -39,11 +39,11 @@ async function boot() {
     <div class="person-head">
       <div>
         <h1 class="show-title">${esc(person.name)}</h1>
-        <p class="show-sub">Broadway cast &amp; staff credits recorded on IBDB</p>
+        <p class="show-sub">${esc(cueI18n.t("Broadway cast & staff credits recorded on IBDB"))}</p>
         <div class="badges">
-          <span class="badge">Person ID ${esc(person.id)}</span>
-          <span class="badge gold">${num(person.c || shows.length)} credits</span>
-          <span class="badge">${num(shows.length)} productions</span>
+          <span class="badge">${esc(cueI18n.t("Person ID {id}", { id: person.id }))}</span>
+          <span class="badge gold">${cueI18n.t("{count} credits", { count: num(person.c || shows.length) })}</span>
+          <span class="badge">${cueI18n.t("{count} productions", { count: num(shows.length) })}</span>
         </div>
       </div>
     </div>`;
@@ -52,7 +52,7 @@ async function boot() {
     ["Credits", num(person.c || shows.length), "IBDB credit rows"],
     ["Productions", num(shows.length), "distinct shows"],
     ["Linked records", num(shows.filter((t) => titleIndex[normTitle(t)]).length), "resolvable to a show page"],
-  ].map(([k, v, s2]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${esc(s2)}</div></div>`).join("");
+  ].map(([k, v, s2]) => `<div class="card"><div class="k">${cueI18n.t(k)}</div><div class="v">${v}</div><div class="s">${esc(cueI18n.t(s2))}</div></div>`).join("");
 
   const linked = shows.map((t) => {
     const sid = titleIndex[normTitle(t)];
@@ -62,10 +62,10 @@ async function boot() {
   }).join("");
 
   document.getElementById("body").innerHTML = `
-    <div class="section-title"><h2>Productions</h2><span class="hint">${num(shows.length)} credits recorded</span></div>
-    ${shows.length ? `<div class="person-list">${linked}</div>` : '<p class="empty">No productions recorded for this person.</p>'}
-    <p class="hint" style="margin-top:18px">Titles without a link belong to productions that have no box-office worksheet in this dataset.</p>`;
+    <div class="section-title"><h2>${cueI18n.t("Productions")}</h2><span class="hint">${cueI18n.t("{count} credits recorded", { count: num(shows.length) })}</span></div>
+    ${shows.length ? `<div class="person-list">${linked}</div>` : `<p class="empty">${cueI18n.t("No productions recorded for this person.")}</p>`}
+    <p class="hint" style="margin-top:18px">${cueI18n.t("Titles without a link belong to productions that have no box-office worksheet in this dataset.")}</p>`;
 
-  document.getElementById("source").textContent = "Source: IBDB cast & staff credits · captured " + meta.captured;
+  document.getElementById("source").textContent = cueI18n.t("Source: IBDB cast & staff credits · captured {date}", { date: meta.captured });
 }
-boot().catch((e) => { document.getElementById("head").innerHTML = '<p class="empty">Error: ' + esc(e.message) + "</p>"; });
+boot().catch((e) => { document.getElementById("head").innerHTML = '<p class="empty">' + esc(cueI18n.t("Error: {error}", { error: e.message })) + "</p>"; });
