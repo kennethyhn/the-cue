@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People — The Cue</title>
+<link rel="stylesheet" href="assets/cue.css">
+</head>
+<body>
+<div id="top"></div>
+<main class="wrap">
+  <div class="section-head">
+    <h2>People</h2>
+    <span class="hint" id="sub"></span>
+  </div>
+  <section class="panel">
+    <div class="controls">
+      <input id="q" type="search" placeholder="Search a name…" autocomplete="off">
+      <select id="sortBy">
+        <option value="credits">Sort: most credits</option>
+        <option value="shows">Sort: most productions</option>
+        <option value="name">Sort: name A–Z</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table class="grid" id="grid">
+        <thead><tr><th>Person</th><th class="num">Credits</th><th class="num">Productions</th><th>Productions credited on</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button id="prev" class="btn">Previous</button><span id="pageInfo"></span><button id="next" class="btn">Next</button>
+    </div>
+  </section>
+</main>
+<footer class="wrap foot"><p id="foot"></p></footer>
+<script src="assets/ui.js"></script>
+<script src="assets/people.js"></script>
+</body>
+</html>

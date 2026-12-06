@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shows — The Cue</title>
+<link rel="stylesheet" href="assets/cue.css">
+</head>
+<body>
+<div id="top"></div>
+<main class="wrap">
+  <div class="section-head">
+    <h2>Shows</h2>
+    <span class="hint" id="sub"></span>
+  </div>
+  <section class="panel">
+    <div class="controls">
+      <input id="q" type="search" placeholder="Search show, theatre or production ID…" autocomplete="off">
+      <select id="statsFilter">
+        <option value="all">All productions</option>
+        <option value="stats">With box office</option>
+        <option value="nostats">No statistics</option>
+      </select>
+      <select id="typeFilter"><option value="all">All types</option></select>
+      <select id="sortBy">
+        <option value="gross">Sort: total gross</option>
+        <option value="opening">Sort: opening date (newest)</option>
+        <option value="oldest">Sort: opening date (oldest)</option>
+        <option value="title">Sort: title A–Z</option>
+        <option value="weeks">Sort: weeks of box office</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table class="grid" id="grid">
+        <thead><tr>
+          <th>Show</th><th>Type</th><th>Theatre</th><th class="num">Opening</th><th class="num">Weeks</th>
+          <th class="num">Total gross</th><th class="num">Awards</th><th class="num">Songs</th><th class="num">People</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button id="prev" class="btn">Previous</button><span id="pageInfo"></span><button id="next" class="btn">Next</button>
+    </div>
+  </section>
+</main>
+<footer class="wrap foot"><p id="foot"></p></footer>
+<script src="assets/ui.js"></script>
+<script src="assets/shows.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theatre — The Cue</title>
+<link rel="stylesheet" href="assets/cue.css">
+</head>
+<body>
+<div id="top"></div>
+<main class="wrap">
+  <div class="section-head">
+    <h2>Theatre</h2>
+    <span class="hint" id="sub"></span>
+  </div>
+  <section class="panel">
+    <div class="controls">
+      <input id="q" type="search" placeholder="Search a theatre…" autocomplete="off">
+      <select id="sortBy">
+        <option value="shows">Sort: most productions</option>
+        <option value="gross">Sort: total gross</option>
+        <option value="name">Sort: name A–Z</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table class="grid" id="grid">
+        <thead><tr><th></th><th>Theatre</th><th>Address</th><th class="num">Seats</th><th class="num">Built</th><th class="num">Productions</th><th class="num">Weekly records</th><th class="num">Total gross</th><th class="num">Record</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button id="prev" class="btn">Previous</button><span id="pageInfo"></span><button id="next" class="btn">Next</button>
+    </div>
+  </section>
+</main>
+<footer class="wrap foot"><p id="foot"></p></footer>
+<script src="assets/ui.js"></script>
+<script src="assets/theatre.js"></script>
+</body>
+</html>

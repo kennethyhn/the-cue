@@ -1,0 +1,22 @@
+{
+ "captured": "2026-11-21",
+ "productions": 13747,
+ "withStats": 1721,
+ "weeklyRecords": 60896,
+ "totalGross": 36849863368,
+ "totalAttendance": 484799215,
+ "people": 99684,
+ "awards": 11047,
+ "theatres": 213,
+ "firstSeason": "1980-81",
+ "lastSeason": "2026-27",
+ "current": 38,
+ "year2026": {
+  "gross": 1500065713,
+  "weeks": 1432,
+  "attendance": 12081755,
+  "shows": 65,
+  "first": "2026-01-04",
+  "last": "2026-11-15"
+ }
+}

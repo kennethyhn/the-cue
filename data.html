@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open data — The Cue</title>
+<meta name="description" content="Browse The Cue's Broadway database and download its complete public JSON datasets for free.">
+<link rel="stylesheet" href="assets/cue.css">
+</head>
+<body>
+<div id="top"></div>
+<main class="wrap">
+  <div class="section-head">
+    <h1 class="show-title">Open data</h1>
+    <span class="hint" id="captured"></span>
+  </div>
+  <p class="data-intro">Browse Broadway productions, people, theatres, awards and box-office records in The Cue, or download the complete set of database files as JSON. No account or payment is required.</p>
+  <section class="cards" id="summary" aria-label="Database summary"></section>
+  <section class="panel">
+    <h2>Download the database</h2>
+    <p class="hint">Each link downloads a machine-readable JSON file. Weekly production records are available separately below.</p>
+    <div class="data-list" id="datasets" aria-live="polite"></div>
+    <details>
+      <summary>Download weekly records by production (<span id="weeklyCount">loading</span>)</summary>
+      <p class="hint">Each file contains the weekly box-office records for one production, identified by production ID.</p>
+      <div class="data-list" id="weeklyFiles"></div>
+    </details>
+  </section>
+  <section class="about">
+    <h2>Sources and notes</h2>
+    <p>The Cue is an independent reference project and is not affiliated with or endorsed by IBDB, The Broadway League, or Playbill. Weekly box-office data is published by IBDB; grosses are courtesy of The Broadway League. Current-production listings and credited artwork are from Playbill. Data is presented as captured and may be incomplete or later corrected by its source.</p>
+    <p class="data-note">This snapshot is dated <span id="sourceDate"></span>. For authoritative or updated information, please consult the original sources.</p>
+  </section>
+</main>
+<footer class="wrap foot"><p id="foot"></p></footer>
+<script src="assets/ui.js"></script>
+<script src="assets/data.js"></script>
+</body>
+</html>
